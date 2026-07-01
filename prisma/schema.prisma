@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  email     String   @unique
+  password  String
+  role      String   @default("POSTULANTE")
+  createdAt DateTime @default(now())
+
+  vacantesCreadas Vacante[]     @relation("VacanteCreador")
+  postulaciones   Postulacion[]
+}
+
+model Vacante {
+  id          Int      @id @default(autoincrement())
+  titulo      String
+  descripcion String
+  requisitos  String
+  ubicacion   String?
+  salario     String?
+  estado      String   @default("ACTIVA")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creadorId     Int
+  creador       User          @relation("VacanteCreador", fields: [creadorId], references: [id])
+  postulaciones Postulacion[]
+}
+
+model Postulacion {
+  id                Int      @id @default(autoincrement())
+  cartaPresentacion String?
+  estado            String   @default("PENDIENTE")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  postulanteId Int
+  postulante   User    @relation(fields: [postulanteId], references: [id])
+  vacanteId    Int
+  vacante      Vacante @relation(fields: [vacanteId], references: [id], onDelete: Cascade)
+
+  @@unique([postulanteId, vacanteId])
+}
